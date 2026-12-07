@@ -6,7 +6,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CorsoApi", "backend\src\Cor
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{3CC3451A-CC11-4EA7-AE14-813C09E805E1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CorsoApiTests", "backend\tests\CorsoApiTests.csproj", "{A84E031F-E419-4155-844B-E18D9E8C9471}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CorsoApi.UnitTests", "backend\tests\CorsoApi.UnitTests\CorsoApi.UnitTests.csproj", "{A84E031F-E419-4155-844B-E18D9E8C9471}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

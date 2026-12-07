@@ -1,6 +1,6 @@
 using CorsoApi.Core;
 
-namespace CorsoApiTests;
+namespace CorsoApi.UnitTests;
 
 public class ChatPromptTests
 {

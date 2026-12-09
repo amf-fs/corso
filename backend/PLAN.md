@@ -34,10 +34,10 @@ The scope of this work only apply to /backend.
 
 ## Stage 3 - LLM Evaluation ##
 - Create a new test suite called `CorsoApi.EvaluationTests`
-- Main dependencies Xunit and Microsoft.Extensions.AI.Evaluation (this is the evaluator package)
+- Main dependencies Xunit, Microsoft.Extensions.AI.Evaluation, and Microsoft.Extensions.AI.Evaluation.Quality for relevance and golden-answer equivalence evaluation.
 - The tests here will target the Chat feature only.
 - History should be cleared per test.
-- Pre-requisite is having ollama installed with llama 3.2
+- Pre-requisite is having Ollama installed with `llama3.2` for the application and `atla/selene-mini` as a separate evaluation judge (`ollama pull atla/selene-mini`). Override the judge with `CORSO_EVALUATOR_MODEL` and its server with `CORSO_EVALUATOR_ENDPOINT` if needed.
 
 ### Golden data-set ###
 

@@ -1,0 +1,47 @@
+name: PR validation
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: ./web
+
+      - name: Build solution
+        run: dotnet build ./corso.sln --configuration Release
+
+      - name: Build frontend
+        run: npm run build -- --configuration production
+        working-directory: ./web
+
+      - name: Run unit tests
+        run: dotnet test ./backend/tests/CorsoApi.UnitTests/CorsoApi.UnitTests.csproj --configuration Release --no-build --no-restore
+
+      - name: Run functional tests
+        run: dotnet test ./backend/tests/CorsoApi.FunctionalTests/CorsoApi.FunctionalTests.csproj --configuration Release --no-build --no-restore
+
+      - name: Run frontend tests
+        run: npm test -- --watch=false --browsers=ChromeHeadless
+        working-directory: ./web

@@ -1,4 +1,7 @@
 using CorsoApi.Infrastructure;
+using CorsoApi.Features.Chat;
+using Microsoft.Extensions.AI;
+using OllamaSharp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +11,30 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
 builder.Logging.AddConsole();
 
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ChatService>();
+
+builder.Services
+    .AddOptions<ChatHistoryCacheOptions>()
+    .Bind(builder.Configuration.GetSection(ChatHistoryCacheOptions.SectionName))
+    .Validate(options => options.MaxMessages > 0, "Chat history MaxMessages must be greater than zero.")
+    .Validate(options => options.SlidingExpiration > TimeSpan.Zero, "Chat history SlidingExpiration must be greater than zero.")
+    .ValidateOnStart();
+
+builder.Services.Configure<RouteOptions>(options =>
+{
+    options.LowercaseUrls = true;
+    options.LowercaseQueryStrings = true;
+});
+
+
 //Infrastructure services
 builder.Services.AddSingleton<IAccountsVault, AccountsVault>(opts =>
 {
@@ -16,22 +43,13 @@ builder.Services.AddSingleton<IAccountsVault, AccountsVault>(opts =>
 
     return new AccountsVault("db.dat", masterHash);
 });
+
+builder.Services.AddSingleton<IChatHistoryStore, MemoryChatHistoryStore>();
 builder.Services.AddScoped<IHasher, Argon2Hasher>();
 builder.Services.AddScoped<CsvParser>();
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddControllers();
-builder.Services.AddProblemDetails();
-
-builder.Services.Configure<RouteOptions>(options =>
-{
-    options.LowercaseUrls = true;
-    options.LowercaseQueryStrings = true;
-});
+builder.Services.AddChatClient(new OllamaApiClient("http://localhost:11434", "llama3.2"))
+                .ConfigureOptions(options => {options.Temperature = 0.0f;});
 
 // Add CORS
 builder.Services.AddCors(options =>
@@ -51,7 +69,7 @@ builder.Services.AddSession(options =>
 {
     options.Cookie.Name = ".Corso.Session";
     //TODO: Implement hard limit.
-    options.IdleTimeout = TimeSpan.FromMinutes(1);
+    options.IdleTimeout = TimeSpan.FromMinutes(15);
     options.Cookie.HttpOnly = true;           // XSS protection javascript cannot access
     options.Cookie.IsEssential = true;        // Essential to app
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;  //HTTPS only
@@ -91,3 +109,5 @@ app.UseSession();
 app.MapControllers();
 app.MapFallbackToFile("index.html");
 await app.RunAsync();
+
+public partial class Program { }

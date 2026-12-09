@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace CorsoApiTests;
+namespace CorsoApi.UnitTests;
 
 public static class Extensions
 {

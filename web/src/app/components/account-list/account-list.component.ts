@@ -10,6 +10,8 @@ import { AccountDialogComponent } from '../account-dialog/account-dialog.compone
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { MessageService } from '../../services/message.service';
 
 @Component({
   selector: 'app-account-list',
@@ -34,7 +36,9 @@ export class AccountListComponent {
 
   private readonly searchTerm = signal<string>('');
   private readonly dialog = inject(MatDialog);
+  private readonly clipboard = inject(Clipboard);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly messageService = inject(MessageService);
 
   onSearchInput({ target }: Event): void {
     this.searchTerm.set((target as HTMLInputElement).value);
@@ -56,6 +60,17 @@ export class AccountListComponent {
         filter((result): result is Account => !!result)
       )
       .subscribe(updatedAccount => this.accountUpdated.emit(updatedAccount));
+  }
+
+  onCopyPasswordButtonClick(account: Account, event: Event): void {
+    event.stopPropagation();
+
+    const copied = this.clipboard.copy(account.password);
+    if (copied) {
+      this.messageService.success('Password copied to clipboard.');
+    } else {
+      this.messageService.error('Could not copy to clipboard. Please try again.');
+    }
   }
 
   private filterBySearchTerm(): Account[] {

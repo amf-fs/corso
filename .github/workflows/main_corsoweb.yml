@@ -36,9 +36,8 @@ jobs:
         with:
           dotnet-version: '10.x'
       
-      - name: Run api tests
-        run: dotnet test
-        working-directory: ./backend/tests
+      - name: Run unit tests
+        run: dotnet test ./backend/tests/CorsoApi.UnitTests/CorsoApi.UnitTests.csproj --configuration Release
 
       - name: Debug - List backend folder
         run: ls -la ./backend/src

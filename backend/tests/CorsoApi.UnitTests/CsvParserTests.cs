@@ -1,6 +1,6 @@
 ﻿using CorsoApi.Infrastructure;
 
-namespace CorsoApiTests;
+namespace CorsoApi.UnitTests;
 
 public class CsvParserTests
 {
